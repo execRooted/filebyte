@@ -269,7 +269,7 @@ fn main() {
         .arg(
             Arg::new("logo")
                 .long("logo")
-                .help("Show the filebyte logo animation")
+                .help(i18n::tr("opt_logo"))
                 .action(clap::ArgAction::SetTrue),
         )
         .arg(
