@@ -423,15 +423,14 @@ fn main() {
     let lang_code = i18n::init(color);
 
     if matches.get_flag("logo") {
-        match std::process::Command::new("filebyte-logo").status() {
+        match run_logo_animation() {
             Ok(status) if status.success() => {}
             Ok(status) => {
                 eprintln!("Error: logo animation exited with status {status}");
                 process::exit(status.code().unwrap_or(1));
             }
             Err(error) => {
-                eprintln!("Error: could not run filebyte-logo: {error}");
-                eprintln!("Install filebyte with the installer to build and install the logo animation.");
+                eprintln!("Error: could not run the filebyte logo animation: {error}");
                 process::exit(1);
             }
         }
@@ -1606,6 +1605,41 @@ println!(
             }
         }
     }
+}
+
+fn run_logo_animation() -> std::io::Result<std::process::ExitStatus> {
+    let installed_name = if cfg!(windows) {
+        "filebyte-logo.exe"
+    } else {
+        "filebyte-logo"
+    };
+
+    if let Some(directory) = exe_dir() {
+        let installed = directory.join(installed_name);
+        if installed.is_file() {
+            return std::process::Command::new(installed).status();
+        }
+    }
+
+    let bundled = include_bytes!(env!("FILEBYTE_LOGO_BIN"));
+    let temp_path = env::temp_dir().join(format!(
+        "filebyte-logo-{}{}",
+        std::process::id(),
+        if cfg!(windows) { ".exe" } else { "" }
+    ));
+    std::fs::write(&temp_path, bundled)?;
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mut permissions = std::fs::metadata(&temp_path)?.permissions();
+        permissions.set_mode(0o700);
+        std::fs::set_permissions(&temp_path, permissions)?;
+    }
+
+    let result = std::process::Command::new(&temp_path).status();
+    let _ = std::fs::remove_file(temp_path);
+    result
 }
 
 fn run_interactive_mode(

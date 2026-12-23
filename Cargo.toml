@@ -1,7 +1,8 @@
 [package]
 name = "filebyte"
-version = "4.8.7"
+version = "4.8.8"
 edition = "2021"
+build = "build.rs"
 authors = ["execRooted <rooted@execrooted.com>"]
 description = "A CLI tool for analyzing files and directories with detailed metadata, permissions, and size information"
 license = "MIT"
