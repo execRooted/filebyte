@@ -29,12 +29,28 @@ if %errorlevel% neq 0 (
     exit /b 1
 )
 
+where g++ >nul 2>nul
+if %errorlevel% neq 0 (
+    echo [ERROR] g++ is required to build the logo animation. Install a MinGW-w64 toolchain and ensure g++ is in PATH.
+    pause
+    exit /b 1
+)
+
+echo [INFO] Building logo animation...
+g++ -O2 -std=c++17 -static "assets\show_logo\logo_anim.cpp" -o "target\release\filebyte-logo.exe"
+if %errorlevel% neq 0 (
+    echo [ERROR] Logo animation build failed.
+    pause
+    exit /b 1
+)
+
 set "INSTALL_DIR=%USERPROFILE%\.cargo\bin"
 if not exist "%INSTALL_DIR%" mkdir "%INSTALL_DIR%"
 
 echo [INFO] Installing filebyte to %INSTALL_DIR%...
 copy /Y "target\release\filebyte.exe" "%INSTALL_DIR%\filebyte.exe" >nul
 copy /Y "target\release\fbt.exe" "%INSTALL_DIR%\fbt.exe" >nul
+copy /Y "target\release\filebyte-logo.exe" "%INSTALL_DIR%\filebyte-logo.exe" >nul
 
 echo.
 echo [SUCCESS] Installation complete!

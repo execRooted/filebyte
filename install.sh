@@ -1,6 +1,8 @@
 #!/bin/bash
 
 set -e
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
 
 if [ -z "$TERM" ]; then
     export TERM=xterm
@@ -176,6 +178,16 @@ if ! cargo build --release; then
     exit 1
 fi
 
+echo -e "\033[1;33m[INFO]\033[0m Building logo animation..."
+if ! command -v g++ >/dev/null 2>&1; then
+    echo -e "\033[0;31m[ERROR]\033[0m g++ is required to build the logo animation."
+    exit 1
+fi
+if ! g++ -O2 -std=c++17 "$SCRIPT_DIR/assets/show_logo/logo_anim.cpp" -o "$SCRIPT_DIR/target/release/filebyte-logo"; then
+    echo -e "\033[0;31m[ERROR]\033[0m Failed to build logo animation."
+    exit 1
+fi
+
 echo -e "\033[1;33m[INFO]\033[0m Installing filebyte to /usr/local/bin..."
 if ! cp target/release/filebyte /usr/local/bin/filebyte; then
     echo -e "\033[0;31m[ERROR]\033[0m Failed to install filebyte."
@@ -183,6 +195,10 @@ if ! cp target/release/filebyte /usr/local/bin/filebyte; then
 fi
 if ! cp target/release/fbt /usr/local/bin/fbt; then
     echo -e "\033[0;31m[ERROR]\033[0m Failed to install fbt."
+    exit 1
+fi
+if ! install -m 755 target/release/filebyte-logo /usr/local/bin/filebyte-logo; then
+    echo -e "\033[0;31m[ERROR]\033[0m Failed to install logo animation."
     exit 1
 fi
 

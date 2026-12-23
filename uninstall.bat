@@ -24,6 +24,8 @@ if exist "%INSTALL_DIR%\fbt.exe" (
     echo [INFO] fbt is not installed in %INSTALL_DIR%.
 )
 
+if exist "%INSTALL_DIR%\filebyte-logo.exe" del /F "%INSTALL_DIR%\filebyte-logo.exe"
+
 echo.
 echo [INFO] Removing config from AppData...
 if exist "%APPDATA%\filebyte" (

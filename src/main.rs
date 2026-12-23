@@ -423,62 +423,15 @@ fn main() {
     let lang_code = i18n::init(color);
 
     if matches.get_flag("logo") {
-        let script_path = find_logo_script();
-        match script_path {
-            Some(path) => {
-                let script_dir = path.parent().unwrap_or_else(|| Path::new("."));
-                #[cfg(unix)]
-                {
-                    let status = std::process::Command::new("bash")
-                        .arg(path.file_name().unwrap_or_default())
-                        .current_dir(script_dir)
-                        .status();
-                    match status {
-                        Ok(s) => {
-                            if !s.success() {
-                                eprintln!("Error: logo script exited with error");
-                                process::exit(1);
-                            }
-                        }
-                        Err(e) => {
-                            eprintln!("Error: failed to run logo script: {}", e);
-                            process::exit(1);
-                        }
-                    }
-                }
-                #[cfg(windows)]
-                {
-                    let bash_path = find_bash();
-                    match bash_path {
-                        Some(bp) => {
-                            let status = std::process::Command::new(&bp)
-                                .arg(path.file_name().unwrap_or_default())
-                                .current_dir(script_dir)
-                                .status();
-                            match status {
-                                Ok(s) => {
-                                    if !s.success() {
-                                        eprintln!("Error: logo script exited with error");
-                                        process::exit(1);
-                                    }
-                                }
-                                Err(e) => {
-                                    eprintln!("Error: failed to run logo script: {}", e);
-                                    process::exit(1);
-                                }
-                            }
-                        }
-                        None => {
-                            eprintln!("Error: bash is required to run the logo animation.");
-                            eprintln!("On Windows, install Git Bash (https://gitforwindows.org/) or use WSL.");
-                            process::exit(1);
-                        }
-                    }
-                }
+        match std::process::Command::new("filebyte-logo").status() {
+            Ok(status) if status.success() => {}
+            Ok(status) => {
+                eprintln!("Error: logo animation exited with status {status}");
+                process::exit(status.code().unwrap_or(1));
             }
-            None => {
-                eprintln!("Error: logo script not found.");
-                eprintln!("Run --logo from the filebyte project root directory.");
+            Err(error) => {
+                eprintln!("Error: could not run filebyte-logo: {error}");
+                eprintln!("Install filebyte with the installer to build and install the logo animation.");
                 process::exit(1);
             }
         }
@@ -2108,54 +2061,6 @@ fn run_interactive_mode(
     }
 }
 
-fn find_logo_script() -> Option<PathBuf> {
-    let candidates: Vec<PathBuf> = vec![
-        env::current_dir().ok()?.join("assets/show_logo/logo.sh"),
-        exe_dir()?.join("assets/show_logo/logo.sh"),
-        exe_dir()?.join("../assets/show_logo/logo.sh"),
-        exe_dir()?.join("../../assets/show_logo/logo.sh"),
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets/show_logo/logo.sh"),
-    ];
-    for path in candidates {
-        if path.exists() {
-            return Some(path);
-        }
-    }
-    None
-}
-
 fn exe_dir() -> Option<PathBuf> {
     env::current_exe().ok()?.parent().map(|p| p.to_path_buf())
-}
-
-#[cfg(unix)]
-#[allow(dead_code)]
-fn find_bash() -> Option<String> {
-    Some("bash".to_string())
-}
-
-#[cfg(windows)]
-#[allow(dead_code)]
-fn find_bash() -> Option<String> {
-    let candidates = [
-        "bash",
-        r"C:\Program Files\Git\bin\bash.exe",
-        r"C:\Program Files (x86)\Git\bin\bash.exe",
-    ];
-    for candidate in &candidates {
-        if Path::new(candidate).exists() {
-            return Some(candidate.to_string());
-        }
-        if std::process::Command::new(candidate)
-            .arg("--version")
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .status()
-            .map(|s| s.success())
-            .unwrap_or(false)
-        {
-            return Some(candidate.to_string());
-        }
-    }
-    None
 }

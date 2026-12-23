@@ -21,7 +21,7 @@ fi
 
 if [ -f "/usr/local/bin/filebyte" ] || [ -f "/usr/local/bin/fbt" ]; then
     echo -e "\033[1;33m[INFO]\033[0m Removing filebyte and fbt from /usr/local/bin..."
-    rm -f /usr/local/bin/filebyte /usr/local/bin/fbt
+    rm -f /usr/local/bin/filebyte /usr/local/bin/fbt /usr/local/bin/filebyte-logo
     echo -e "\033[36m[SUCCESS]\033[0m Uninstallation complete!"
 else
     echo -e "\033[1;33m[INFO]\033[0m filebyte is not installed."
