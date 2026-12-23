@@ -1,6 +1,5 @@
-// Build:  Windows: g++ -O2 -std=c++17 -static logo_anim.cpp -o logo_anim.exe
-//         Linux/macOS: g++ -O2 -std=c++17 logo_anim.cpp -o logo_anim
 // Keys: R replay, SPACE pause, Q / Esc quit. Run in a maximized truecolor terminal.
+
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -21,6 +20,7 @@
 #include <string>
 #include <thread>
 #include <vector>
+
 using std::max; using std::min;
  
 struct P { float x, y; };
@@ -215,4 +215,3 @@ int main() {
 #endif
 }
  
-
